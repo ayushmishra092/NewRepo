@@ -1,36 +1,29 @@
 package tests;
 
 import base.BaseTest;
-import com.aventstack.extentreports.MediaEntityBuilder;
 import pages.LoginPage;
+import org.testng.Assert;
 import org.testng.annotations.Test;
-import com.aventstack.extentreports.Status;
 
 public class LoginTest extends BaseTest {
 
-//    @Test(retryAnalyzer = utils.RetryAnalyzer.class)
-  //  @Test(dataProvider = "loginData", dataProviderClass = utils.DataProviderUtils.class)
+    // Example with DataProvider from Excel
     @Test(dataProvider = "loginData", dataProviderClass = utils.DataProviderUtilsExcel.class)
     public void testValidLogin(String username, String password) {
-     //   test = extent.createTest("Valid Login Test");
-         test = BaseTest.getTest();
-
         try {
-            LoginPage loginPage = new LoginPage(driver);
+            LoginPage loginPage = new LoginPage(getDriver()); // ✅ use ThreadLocal driver
             loginPage.enterUsername(username);
             loginPage.enterPassword(password);
             loginPage.clickLogin();
-
             // Example assertion
+
             String expectedTitle = "Dashboard";
-            if (driver.getTitle().contains(expectedTitle)) {
-               // test.log(Status.PASS, "Login successful");
-                test.pass("Login successful", MediaEntityBuilder.createScreenCaptureFromPath(takeScreenshot("testValidLogin")).build());      } else {
-               // test.log(Status.FAIL, "Login failed");
-                test.fail("Login failed", MediaEntityBuilder.createScreenCaptureFromPath(takeScreenshot("testValidLogin")).build());
-            }
+            Assert.assertEquals(getDriver().getTitle(),expectedTitle,
+                    "Login failed: Expected title to contain " + expectedTitle);
+
         } catch (Exception e) {
-            test.log(Status.FAIL, "Exception occurred: " + e.getMessage());
+            // Let TestNG + ExtentListener handle failure logging
+            Assert.fail("Exception occurred during login: " + e.getMessage());
         }
     }
 }
